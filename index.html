@@ -57,6 +57,9 @@
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--forest);color:#fff;padding:10px 18px;border-radius:999px;transition:.25s;font-size:14px;z-index:10}
   .toast.show{transform:translateX(-50%) translateY(0)}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+  footer .copy{margin-top:8px;font-size:12px;opacity:.75}
+  footer .dev{margin-top:4px;font-size:12px}
+  footer .dev a{color:var(--forest);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
   /* ---------- Backpack ---------- */
   .pack-grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:22px;align-items:start}
@@ -352,7 +355,7 @@
   </section>
 </div>
 
-<footer>Έσο έτοιμος! ⚜️</footer>
+<footer>Έσο έτοιμος! ⚜️<div class="copy">© 2026 e-efodia.gr</div><div class="dev">Developed &amp; Designed by <a href="https://github.com/rivertsam">River</a></div></footer>
 <div class="toast" id="toast"></div>
 
 <script>
