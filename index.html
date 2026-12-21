@@ -495,9 +495,9 @@ const W_ITEMS = [
 
   {c:'food', z:'middle', e:'🍲', t:'Καραβάνα'},
   {c:'food', z:'middle', e:'🍴', t:'Κουτάλι – μαχαίρι – πιρούνι'},
-  {c:'food', z:'side',   e:'💧', t:'Παγούρι'},
+  {c:'food', z:'daypack', e:'💧', t:'Παγούρι'},
   {c:'food', z:'middle', e:'🥤', t:'Ποτήρι'},
-  {c:'food', z:'front',  e:'🥪', t:'Δεκατιανό & μεσημεριανό 1ης ημέρας!'},
+  {c:'food', z:'daypack', e:'🥪', t:'Δεκατιανό & μεσημεριανό 1ης ημέρας!'},
 
   {c:'hygiene', z:'front', e:'🪥', t:'Οδοντόβουρτσα'},
   {c:'hygiene', z:'front', e:'🦷', t:'Οδοντόκρεμα'},
@@ -511,9 +511,9 @@ const W_ITEMS = [
   {c:'optional', z:'front',  e:'📓', t:'Τετράδιο & κασετίνα'},
   {c:'optional', z:'middle', e:'🎲', t:'Επιτραπέζια'},
   {c:'optional', z:'side',   e:'🧭', t:'Πυξίδα'},
-  {c:'optional', z:'side',   e:'📷', t:'Φωτογραφική κάμερα', note:'Αν θέλετε!'},
+  {c:'optional', z:'daypack', e:'📷', t:'Φωτογραφική κάμερα', note:'Αν θέλετε!'},
   {c:'optional', z:'side',   e:'🔪', t:'Σουγιάς'},
-  {c:'optional', z:'side',   e:'🕶️', t:'Γυαλιά ηλίου'},
+  {c:'optional', z:'daypack', e:'🕶️', t:'Γυαλιά ηλίου'},
   {c:'gear',     z:'daypack', e:'🎒', t:'Σακίδιο κορυφής', note:'Το μικρό σακίδιο για τις εξορμήσεις'},
 ];
 const CATS = {
@@ -566,12 +566,15 @@ const D2_ZONES = {
   outside:{name:'🪢 Υπόστρωμα', short:'🪢 Υπόστρωμα', tip:'Το υπόστρωμα το βάζουμε ιδανικά στους ιμάντες που υπάρχουν στο πλαϊνό μέρος του σακιδίου, αλλιώς στα σχοινιά που υπάρχουν πάνω ή κάτω.'},
   wear:   {tip:'Την προσκοπική στολή τη φοράμε όταν βρεθούμε.'},
 };
-const W_ZONES = { wear:{tip:'Την προσκοπική στολή θα τη φοράμε το Σάββατο που θα φύγουμε.'} };
+const W_ZONES = {
+  wear:{tip:'Την προσκοπική στολή θα τη φοράμε το Σάββατο που θα φύγουμε.'},
+  daypack:{tip:'Το μικρό σακίδιο για τις εξορμήσεις. Μέσα βάζουμε το φαγητό, το νερό, την κάμερα και τα γυαλιά ηλίου.'},
+};
 const isDay = () => state.dur==='day';
 const Z = z => {
   if(isDay() && DAY_ZONES[z]) return {...ZONES[z], ...DAY_ZONES[z]};
   let info = ZONES[z];
-  if(sheet() && D2_ZONES[z]) info = {...info, ...D2_ZONES[z], ...(sheet()==='WINTER' && W_ZONES[z] || {})};
+  if(sheet()) info = {...info, ...(D2_ZONES[z]||{}), ...(sheet()==='WINTER' && W_ZONES[z] || {})};
   // with two packs the big one sits a bit to the left
   if(long(state) && z!=='daypack' && z!=='wear') info = {...info, pos:[info.pos[0]-34, info.pos[1]]};
   return info;
