@@ -18,7 +18,8 @@ A page for scouts and parents: pick a trip and see **what you need to bring** an
 - **Check-off list**: tick what you've packed and the item "drops" into the backpack. Once everything is packed, the zipper closes 🎉.
 - **"My own items"**: add your own items to the list.
 - **Copy list**: copy the list to send it in a message.
-- Checkmarks are saved **only on your own device**. No data is collected.
+- Checkmarks are saved **only on your own device**.
+- **Visit statistics**: measured with Google Analytics, which uses cookies. It starts **only if you press "Συμφωνώ" (I agree)**, and the page works normally without it. You can change your mind at any time from "🍪 Ρυθμίσεις cookies" (cookie settings) at the bottom of the page.
 
 ## 🎒 Trips
 
