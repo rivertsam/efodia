@@ -13,6 +13,14 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Commissioner",system-ui,sans-serif;color:var(--ink);background:var(--khaki);line-height:1.45}
+  /* 🐺 Αγέλη: yellow theme instead of green */
+  body.theme-agela{--forest:#8c6d1f;--forest-2:#b8963f;--moss:#fff6d6;--khaki:#fffcf0;--sand:#fbefc6;--line:#f1e4bd}
+  body.theme-agela header{background:#fbe39a;color:#5c4614}
+  body.theme-agela .chip[aria-pressed="true"]{background:#fbe39a;border-color:#f0cf6e;color:#5c4614}
+  body.theme-agela .lg.full .lg-n{background:#f0cf6e;color:#5c4614}
+  body.theme-agela .lg.active{background:#fbe39a;border-color:#f0cf6e;color:#5c4614}
+  body{transition:background-color .3s}
+  header{transition:background-color .3s}
   header{background:var(--forest);color:#fff;padding:36px 20px 70px;text-align:center;position:relative;overflow:hidden}
   header h1{margin:0 0 6px;font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:-.5px}
   header p{margin:0;opacity:.85;font-size:17px}
@@ -28,6 +36,7 @@
   .chip:hover{border-color:var(--forest-2)}
   .chip[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff}
   .chip:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+  .soon{margin-top:16px;background:#fff4e3;border:2px dashed #f0c48f;border-radius:12px;padding:14px 16px;font-size:15px;text-align:center}
   .chip:disabled:hover{border-color:var(--line)}
   .chip:disabled::after{content:" 🔒"}
   .progress-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
@@ -51,7 +60,7 @@
   .ztag{display:inline-block;margin:3px 0 0 8px;vertical-align:1px;font-size:12px;color:var(--forest-2);background:var(--moss);border:none;border-radius:999px;padding:2px 9px;cursor:pointer;font-family:inherit}
   .ztag:hover{background:var(--sand)}
   .add{display:flex;gap:8px;margin-top:10px}
-  .add input{flex:1;border:2px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+  .add input{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
   .add input:focus{outline:none;border-color:var(--forest-2)}
   .tip{background:var(--moss);border-left:4px solid var(--forest-2);border-radius:10px;padding:14px 16px;font-size:14.5px}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--forest);color:#fff;padding:10px 18px;border-radius:999px;transition:.25s;font-size:14px;z-index:10}
@@ -140,13 +149,21 @@
   <h1>⛺ Τι να πάρω στην εκδρομή;</h1>
   <p>Διάλεξε τι εκδρομή κάνεις και δες τη λίστα με όλα τα υλικά σου.</p>
   <svg class="mtn" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 60 L0 40 L120 18 L230 42 L360 8 L480 38 L600 14 L720 44 L850 10 L980 40 L1090 20 L1200 36 L1200 60 Z" fill="#f6f1e4"/>
+    <path d="M0 60 L0 40 L120 18 L230 42 L360 8 L480 38 L600 14 L720 44 L850 10 L980 40 L1090 20 L1200 36 L1200 60 Z" style="fill:var(--khaki)"/>
   </svg>
 </header>
 
 <div class="wrap">
   <section class="card" aria-label="Επιλογές εκδρομής">
     <h2>1. Πες μας για την εκδρομή</h2>
+    <div class="q">
+      <span class="q-label">Σε ποιο τμήμα είσαι;</span>
+      <div class="chips" data-group="section" data-single>
+        <button class="chip" data-v="agela">🐺 Αγέλη</button>
+        <button class="chip" data-v="omada">⚜️ Ομάδα</button>
+        <button class="chip" data-v="koinotita">🧭 Κοινότητα</button>
+      </div>
+    </div>
     <div class="q">
       <span class="q-label">Τι εκδρομή κάνεις;</span>
       <div class="chips" data-group="trip" data-single>
@@ -159,6 +176,7 @@
         <button class="chip" data-v="camp">🏕️ Κατασκήνωση</button>
       </div>
     </div>
+    <div class="soon" id="soonMsg" hidden>⏳ <strong>Σύντομα!</strong> Οι λίστες για <span id="soonName"></span> ετοιμάζονται.</div>
   </section>
 
   <section class="card" id="packCard" aria-label="Το σακίδιο">
@@ -322,7 +340,7 @@
     </div>
   </section>
 
-  <section class="card" aria-label="Λίστα υλικών">
+  <section class="card" id="listCard" aria-label="Λίστα υλικών">
     <h2>3. Η λίστα σου</h2>
     <div class="progress-row">
       <div class="bar" aria-hidden="true"><div id="bar"></div></div>
@@ -333,6 +351,7 @@
       <button class="btn" id="reset">↺ Ξετσέκαρε όλα</button>
     </div>
     <div id="list"></div>
+    <div class="soon" id="banned" hidden>🚫 <strong>Δεν επιτρέπονται:</strong> <span id="bannedText"></span></div>
     <div class="cat">
       <h3>✏️ Δικά μου</h3>
       <ul id="custom"></ul>
@@ -353,7 +372,7 @@
     <strong>💡 Tips</strong><br>
     • Όλα τα ρούχα πρέπει να είναι μέσα σε σακούλες, ώστε σε περίπτωση βροχής να παραμείνουν στεγνά!<br>
     • Πράγματα παρόμοιας χρήσης (π.χ. είδη υγιεινής ή είδη εστίασης) βολεύει να βρίσκονται στο ίδιο μέρος μέσα στο σακίδιο!<br>
-    • 📵 Κινητό τηλέφωνο δε φέρνουν τα παιδιά, θα τους κάνει και καλό ένα μικρό διάλειμμα από αυτό! Ό,τι χρειαστείτε και αν θέλετε να μιλήσετε με τα παιδιά, πάρτε τηλέφωνο τον Ρίβερ (6944020500).
+    • 📵 Κινητό τηλέφωνο δε φέρνουν τα παιδιά, θα τους κάνει και καλό ένα μικρό διάλειμμα από αυτό! Ό,τι χρειαστείτε και αν θέλετε να μιλήσετε με τα παιδιά, πάρτε τηλέφωνο <span id="contactW">τον Ρίβερ (6944020500)</span>.
   </section>
   <section class="tip" id="tipsDefault">
     <strong>💡 Συμβουλές πριν φύγεις</strong><br>
@@ -528,14 +547,81 @@ const W_ITEMS = [
   {c:'optional', z:'daypack', e:'🕶️', t:'Γυαλιά ηλίου'},
   {c:'gear',     z:'daypack', e:'🎒', t:'Σακίδιο κορυφής', note:'Το μικρό σακίδιο για τις εξορμήσεις'},
 ];
+// 🐺 Αγέλη, χειμερινή εκδρομή: the pack's sheet «Λίστα εφοδίων χειμερινής εκδρομής», plus 3 items
+const AG_ITEMS = [
+  {c:'clothes', z:'wear',    e:'👔', t:'Πλήρης προσκοπική στολή'},
+  {c:'clothes', z:'front',   e:'🧢', t:'Σκουφί / αυτάκια', q:'x1'},
+  {c:'clothes', z:'front',   e:'🧣', t:'Κασκόλ', q:'x1'},
+  {c:'clothes', z:'front',   e:'🧤', t:'Γάντια', q:'x1', note:'1 ζευγάρι'},
+  {c:'clothes', z:'front',   e:'🧥', t:'Μπουφάν', q:'x1'},
+  {c:'clothes', z:'front',   e:'👕', t:'Μπλουζάκια', q:'x5'},
+  {c:'clothes', z:'front',   e:'🧶', t:'Πουλόβερ / φούτερ', q:'x3-4'},
+  {c:'clothes', z:'front',   e:'👖', t:'Φόρμες / κολάν', q:'x5'},
+  {c:'clothes', z:'front',   e:'🧦', t:'Κάλτσες', q:'x6', note:'6 ζευγάρια'},
+  {c:'clothes', z:'front',   e:'🩲', t:'Εσώρουχα', q:'x6'},
+  {c:'clothes', z:'front',   e:'🩳', t:'Ισοθερμικά', q:'x1', note:'1 ζευγάρι'},
+  {c:'clothes', z:'lid',     e:'🌂', t:'Αδιάβροχο', q:'x1'},
+  {c:'clothes', z:'middle',  e:'👟', t:'Παπούτσια', q:'x2', note:'2 ζευγάρια'},
+  {c:'clothes', z:'middle',  e:'🥿', t:'Παντόφλες'},   // added by river, not on the sheet
+  {c:'clothes', z:'daypack', e:'🎒', t:'Μικρή τσάντα', q:'x1'},
+
+  {c:'sleep', z:'bottom',  e:'🛌', t:'Υπνόσακος'},
+  {c:'sleep', z:'outside', e:'🧻', t:'Καρίματ'},
+  {c:'sleep', z:'lid',     e:'🔦', t:'Φακός + εφεδρικές μπαταρίες!'},   // added by river
+
+  {c:'food', z:'middle',  e:'🍲', t:'Καραβάνα'},
+  {c:'food', z:'middle',  e:'🥤', t:'Ποτήρι'},
+  {c:'food', z:'middle',  e:'🍴', t:'Μαχαιροπίρουνα'},
+  {c:'food', z:'daypack', e:'💧', t:'Μπουκάλι / παγούρι'},
+
+  {c:'hygiene', z:'front', e:'🦷', t:'Οδοντόκρεμα'},
+  {c:'hygiene', z:'front', e:'🪥', t:'Οδοντόβουρτσα'},
+  {c:'hygiene', z:'front', e:'🧻', t:'Χαρτί τουαλέτας'},
+  {c:'hygiene', z:'front', e:'🧺', t:'Σακούλες για άπλυτα'},
+  {c:'hygiene', z:'front', e:'🧼', t:'Μωρομάντηλα'},
+  {c:'hygiene', z:'front', e:'💋', t:'Λιποζάν'},   // added by river
+
+  {c:'gear', z:'daypack', e:'🥪', t:'Δεκατιανό'},
+  {c:'gear', z:'daypack', e:'🍱', t:'Μεσημεριανό'},
+  {c:'gear', z:'front',   e:'📓', t:'Ένα τετράδιο με μολύβι', note:'Γραφική ύλη'},
+
+  {c:'optional', z:'front',   e:'📚', t:'Βιβλία'},
+  {c:'optional', z:'daypack', e:'📷', t:'Φωτογραφική μηχανή'},
+];
+const AG_BANNED = 'Ηλεκτρονικά παιχνίδια και κινητά τηλέφωνα';
 const CATS = {
   uniform:'🎖️ Στολή', clothes:'👕 Ρούχα', sleep:'🛏️ Ύπνος', food:'🥪 Φαγητό & νερό',
   hygiene:'🧼 Υγιεινή', gear:'🎒 Εξοπλισμός', optional:'✨ Προαιρετικά'
 };
 const D2_CATS = {clothes:'👕 Ρουχισμός', food:'🍲 Εστίαση'};
+const AG_CATS = {
+  clothes:'👕 Ρουχισμός', sleep:'🛏️ Για την ώρα του ύπνου', food:'🍲 Για την ώρα του φαγητού',
+  hygiene:'🧼 Προσωπική υγιεινή', gear:'🎒 Επιπλέον πράγματα που θα χρειαστούν', optional:'✨ Επιτρέπονται (προαιρετικά)'
+};
 // Each button is a trip; it decides the length, the season and (for the group's sheets) the exact list.
 // Only these trips can be opened right now. To open one again, add its key here, e.g. 'day'.
-const OPEN_TRIPS = ['winter'];
+const OPEN_TRIPS = {
+  agela:     ['winter'],  // 🐺 Αγέλη
+  omada:     ['winter'],  // ⚜️ Ομάδα
+  koinotita: [],          // 🧭 Κοινότητα
+};
+// Sections that can't be chosen at all right now (shown with 🔒)
+const LOCKED_SECTIONS = ['koinotita'];
+// Items left out for a section (by name)
+const SECTION_EXCLUDE = {
+  // e.g. omada: ['Πυξίδα'],
+};
+// Who parents call, per section (Χειμερινή εκδρομή tips)
+const CONTACT = {
+  agela: 'την Ιουλία (6985634613)',
+  omada: 'τον Ρίβερ (6944020500)',
+};
+// Browser-tab title, per section
+const PAGE_TITLE = {
+  agela: 'Τι να πάρω στην εκδρομή; – Λίστα υλικών λυκόπουλων',
+  omada: 'Τι να πάρω στην εκδρομή; – Λίστα υλικών προσκόπων',
+};
+const SECTION_NAMES = {agela:'την Αγέλη', omada:'την Ομάδα', koinotita:'την Κοινότητα'};
 const TRIPS = {
   day:    {dur:'day', season:'mid'},
   d2fw:   {dur:'d2', sheet:'D2'},            // «Σακίδιο διήμερης εκδρομής»
@@ -546,7 +632,9 @@ const TRIPS = {
   camp:   {dur:'d10', season:'summer'},
 };
 const sheet = () => TRIPS[state.trip].sheet || null;
-const catLabel = k => (sheet() && D2_CATS[k]) || CATS[k];
+// Αγέλη has its own sheet for the winter trip
+const agelaSheet = () => state.section==='agela' && sheet()==='WINTER';
+const catLabel = k => (agelaSheet() && AG_CATS[k]) || (sheet() && D2_CATS[k]) || CATS[k];
 // pos = drop target & badge position in SVG units (viewBox 320x400)
 const ZONES = {
   lid:    {name:'🔝 Καπάκι', short:'🔝 Καπάκι', pos:[160,92], tip:'Μικρά πράγματα που θες γρήγορα, χωρίς να ανοίξεις όλο το σακίδιο: φακός, σφυρίχτρα, μπλοκάκι, κορδόνι.'},
@@ -582,11 +670,18 @@ const W_ZONES = {
   wear:{tip:'Την προσκοπική στολή θα τη φοράμε το Σάββατο που θα φύγουμε.'},
   daypack:{tip:'Το μικρό σακίδιο για τις εξορμήσεις. Μέσα βάζουμε το φαγητό, το νερό, την κάμερα και τα γυαλιά ηλίου.'},
 };
+const AG_ZONES = {
+  lid:    {tip:'Στο καπάκι / πάνω-πάνω βάζουμε αυτά που μπορεί να χρειαστούμε γρήγορα: το αδιάβροχο και τον φακό!'},
+  middle: {tip:'Ακριβώς πάνω από τον υπνόσακο, στο πίσω μέρος του σακιδίου, βάζουμε τα πιο βαριά, να ακουμπάνε στην πλάτη μας: τα παπούτσια, τις παντόφλες και τα σκεύη του φαγητού.'},
+  outside:{name:'🪢 Καρίματ', short:'🪢 Καρίματ', tip:'Το καρίματ το δένουμε απέξω στο σακίδιο, με τους ιμάντες ή με σχοινί.'},
+  daypack:{name:'🎒 Μικρή τσάντα', short:'🎒 Τσάντα', tip:'Μέσα στη μικρή τσάντα βάζουμε το φαγητό, το νερό και, αν έχουμε, τη φωτογραφική μηχανή.'},
+  wear:   {tip:'Την προσκοπική στολή τη φοράς από την ώρα που ξεκινάς!'},
+};
 const isDay = () => state.dur==='day';
 const Z = z => {
   if(isDay() && DAY_ZONES[z]) return {...ZONES[z], ...DAY_ZONES[z]};
   let info = ZONES[z];
-  if(sheet()) info = {...info, ...(D2_ZONES[z]||{}), ...(sheet()==='WINTER' && W_ZONES[z] || {})};
+  if(sheet()) info = {...info, ...(D2_ZONES[z]||{}), ...(sheet()==='WINTER' && W_ZONES[z] || {}), ...(agelaSheet() && AG_ZONES[z] || {})};
   // with two packs the big one sits a bit to the left
   if(long(state) && z!=='daypack' && z!=='wear') info = {...info, pos:[info.pos[0]-34, info.pos[1]]};
   return info;
@@ -600,8 +695,11 @@ const store = {
   set(k,v){try{localStorage.setItem('scoutpack:'+k,JSON.stringify(v))}catch(e){}}
 };
 const oldDur = ({day:'day',d2:'d2fw',d4:'easter',d10:'camp',night:'d2fw'})[store.get('dur','')];
+const startSection = (OPEN_TRIPS[store.get('section','')] && !LOCKED_SECTIONS.includes(store.get('section',''))) ? store.get('section','') : 'omada';
+const openTrips = () => OPEN_TRIPS[state.section] || [];
 const state = {
-  trip: OPEN_TRIPS.includes(store.get('trip','')) ? store.get('trip','') : OPEN_TRIPS[0],
+  section: startSection,
+  trip: OPEN_TRIPS[startSection].includes(store.get('trip','')) ? store.get('trip','') : (OPEN_TRIPS[startSection][0] || 'winter'),
   daySeason: ['summer','mid','winter'].includes(store.get('daySeason','')) ? store.get('daySeason','') : (store.get('season','mid')),
   extra: new Set(),
   get dur(){ return TRIPS[this.trip].dur; },
@@ -613,28 +711,68 @@ let activeZone = null;
 const INTRO_HTML = document.getElementById('zpanel').innerHTML;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ---------- Theme per section ----------
+// Backpack colours: green (Ομάδα) → yellow (Αγέλη)
+const AGELA_SVG = {
+  '#173b2c':'#9a7a3a', '#1f4d3a':'#b08f4c',
+  '#245a43':'#f3d77c', '#33765a':'#fbe7a1', '#22543f':'#f1d475',
+  '#2a6049':'#f7df8f', '#1c4736':'#efd07a',
+  '#3f8a69':'#fdf0bf', '#2f7254':'#f8e5a2', '#1d4a37':'#eccb6f',
+  '#fff':'#7a5e24',   // eyes & smile, so they show on yellow
+  '#e6914a':'#f7c39a', '#c9702a':'#f0ab78', '#a85a17':'#cf9662',   // softer pocket
+};
+function applyTheme(){
+  const ag = state.section==='agela';
+  document.body.classList.toggle('theme-agela', ag);
+  document.querySelectorAll('#packSvg *').forEach(el=>{
+    for(const a of ['fill','stroke','stop-color']){
+      if(!el.hasAttribute(a) && !el.dataset['o_'+a.replace('-','')]) continue;
+      const key='o_'+a.replace('-','');
+      if(el.dataset[key]===undefined) el.dataset[key]=el.getAttribute(a);
+      const orig=el.dataset[key];
+      el.setAttribute(a, ag ? (AGELA_SVG[orig.toLowerCase()]||orig) : orig);
+    }
+  });
+}
+
 // ---------- Chips ----------
-document.querySelectorAll('.chips[data-group="trip"] .chip').forEach(b=>{
-  if(!OPEN_TRIPS.includes(b.dataset.v)){ b.disabled=true; b.title='Δεν είναι ανοιχτό ακόμα'; }
+function lockTrips(){
+  document.querySelectorAll('.chips[data-group="trip"] .chip').forEach(b=>{
+    const open=openTrips().includes(b.dataset.v);
+    b.disabled=!open; b.title= open ? '' : 'Δεν είναι ανοιχτό ακόμα';
+  });
+}
+lockTrips();
+document.querySelectorAll('.chips[data-group="section"] .chip').forEach(b=>{
+  if(LOCKED_SECTIONS.includes(b.dataset.v)){ b.disabled=true; b.title='Δεν είναι ανοιχτό ακόμα'; }
 });
+const chipSyncs=[];
 document.querySelectorAll('.chips').forEach(g=>{
   const group=g.dataset.group, single=g.hasAttribute('data-single');
   const sync=()=>g.querySelectorAll('.chip').forEach(b=>{
-    const on = single ? state[group]===b.dataset.v : state.extra.has(b.dataset.v);
+    const on = single ? (state[group]===b.dataset.v && !b.disabled) : state.extra.has(b.dataset.v);
     b.setAttribute('aria-pressed', on);
   });
   g.addEventListener('click',e=>{
     const b=e.target.closest('.chip'); if(!b || b.disabled) return;
     if(single){ state[group]=b.dataset.v; store.set(group,state[group]); }
+    if(group==='section'){
+      lockTrips();
+      if(!openTrips().includes(state.trip) && openTrips().length){ state.trip=openTrips()[0]; store.set('trip',state.trip); }
+      chipSyncs.forEach(f=>f());
+    }
     else { state.extra.has(b.dataset.v)?state.extra.delete(b.dataset.v):state.extra.add(b.dataset.v); store.set('extra',[...state.extra]); }
     sync(); render(true);
   });
-  sync();
+  sync(); chipSyncs.push(sync);
 });
 
 function visibleItems(){
-  if(sheet()) return (sheet()==='WINTER'?W_ITEMS:D2_ITEMS).map(i=>({...i, n:i.note||''}));
-  return ITEMS.filter(i=>!i.when||i.when(state)).map(i=>({...i, z: typeof i.z==='function'?i.z(state):i.z, n: typeof i.note==='function'?i.note(state):''}));
+  const skip = SECTION_EXCLUDE[state.section] || [];
+  const list = sheet()
+    ? (agelaSheet()?AG_ITEMS:sheet()==='WINTER'?W_ITEMS:D2_ITEMS).map(i=>({...i, n:i.note||''}))
+    : ITEMS.filter(i=>!i.when||i.when(state)).map(i=>({...i, z: typeof i.z==='function'?i.z(state):i.z, n: typeof i.note==='function'?i.note(state):''}));
+  return list.filter(i=>!skip.includes(i.t));
 }
 function toggleItem(t,on){
   on?checked.add(t):checked.delete(t); store.set('checked',[...checked]);
@@ -660,10 +798,20 @@ function itemLi(i, withZone){
 // ---------- Render ----------
 let lastCounts={};
 function render(optionsChanged){
-  const sh = sheet();
+  applyTheme();
+  document.title = PAGE_TITLE[state.section] || PAGE_TITLE.omada;
+  document.getElementById('contactW').textContent = CONTACT[state.section] || CONTACT.omada;
+  const closed = !openTrips().includes(state.trip);
+  document.getElementById('soonMsg').hidden = !closed;
+  document.getElementById('soonName').textContent = SECTION_NAMES[state.section];
+  document.getElementById('packCard').hidden = closed;
+  document.getElementById('listCard').hidden = closed;
+  const sh = closed ? 'none' : sheet();
   document.getElementById('tipsD2').hidden = sh!=='D2';
   document.getElementById('tipsW').hidden = sh!=='WINTER';
   document.getElementById('tipsDefault').hidden = !!sh;
+  document.getElementById('banned').hidden = !agelaSheet();
+  document.getElementById('bannedText').textContent = AG_BANNED;
   const items=visibleItems();
   const list=document.getElementById('list'); list.innerHTML='';
   for(const [key,label] of Object.entries(CATS)){
@@ -868,6 +1016,7 @@ document.getElementById('copy').addEventListener('click',async()=>{
     const its=items.filter(i=>i.c===key); if(!its.length) continue;
     out+=`\n${catLabel(key)}\n`+its.map(i=>`${checked.has(i.t)?'[x]':'[ ]'} ${i.t}${i.q?' '+i.q:''}${i.n?' ('+i.n+')':''}`).join('\n')+'\n';
   }
+  if(agelaSheet()) out+='\n🚫 Δεν επιτρέπονται: '+AG_BANNED+'\n';
   if(custom.length) out+='\n✏️ Δικά μου\n'+custom.map(c=>`${c.done?'[x]':'[ ]'} ${c.t}`).join('\n')+'\n';
   try{ await navigator.clipboard.writeText(out); toast('Η λίστα αντιγράφηκε!'); }
   catch(e){ toast('Δεν έγινε αντιγραφή σε αυτόν τον browser'); }
@@ -876,6 +1025,7 @@ let tt; function toast(m){const t=document.getElementById('toast');t.textContent
 
 render();
 </script>
+<script data-goatcounter="https://rivertsamaidi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <div class="consent" id="consent" role="region" aria-label="Επιλογή για τα cookies" hidden>
   <p>🍪 Θέλουμε να μετράμε πόσοι μπαίνουν στη σελίδα, με cookies του <a href="https://policies.google.com/technologies/partner-sites?hl=el" target="_blank" rel="noopener">Google Analytics</a>. Συμφωνείς; Η σελίδα δουλεύει κανονικά και χωρίς αυτά. Αν είσαι κάτω από 15, ρώτα πρώτα έναν γονιό σου.</p>
